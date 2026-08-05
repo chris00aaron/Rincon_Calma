@@ -712,7 +712,7 @@
      -----------------------------------------------------------------------
      Coloca tu archivo "cancion.mp3" en esta misma carpeta.
      ======================================================================= -->
-  <audio id="bg-music" loop autoplay preload="auto">
+  <audio id="bg-music" loop autoplay playsinline webkit-playsinline preload="auto">
     <source src="cancion.mp3" type="audio/mpeg">
     Tu navegador no soporta audio.
   </audio>
@@ -920,7 +920,7 @@
     let lastNoteIndex = -1;
     let isMusicPlaying = false;
 
-    // Reproducción de audio con inicio automático y fallback de primer toque (iOS)
+    // Reproducción de audio optimizada (Compatible con autoplay en iOS/Safari/Chrome)
     function playMusic() {
       const audio = document.getElementById('bg-music');
       const widget = document.getElementById('music-widget');
@@ -928,13 +928,23 @@
 
       if (!audio) return;
 
-      audio.play().then(() => {
-        isMusicPlaying = true;
-        widget.classList.add('playing');
-        label.textContent = 'Reproduciendo 🎶';
-      }).catch(err => {
-        console.log('Autoplay diferido al primer toque del usuario:', err);
-      });
+      audio.volume = 1.0;
+      
+      const playPromise = audio.play();
+
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          isMusicPlaying = true;
+          if (widget) widget.classList.add('playing');
+          if (label) label.textContent = 'Reproduciendo 🎶';
+          removeGestureListeners();
+        }).catch(err => {
+          isMusicPlaying = false;
+          if (widget) widget.classList.remove('playing');
+          if (label) label.textContent = 'Toca para música 🎵';
+          console.log('Autoplay retenido por el navegador hasta el primer toque:', err);
+        });
+      }
     }
 
     function toggleMusic() {
@@ -944,28 +954,49 @@
 
       if (!audio) return;
 
-      if (isMusicPlaying) {
+      if (isMusicPlaying && !audio.paused) {
         audio.pause();
         isMusicPlaying = false;
         widget.classList.remove('playing');
         label.textContent = 'Música de calma';
       } else {
+        forcePlayFromGesture();
+      }
+    }
+
+    // Fuerza la reproducción sincrónica en respuesta directa a un evento táctil/click
+    function forcePlayFromGesture() {
+      const audio = document.getElementById('bg-music');
+      if (!audio) return;
+      
+      if (audio.paused) {
         playMusic();
       }
     }
 
-    // Intenta reproducir al cargar; si el navegador/iOS lo bloquea, inicia con el primer toque en la pantalla
+    const gestureEvents = ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown', 'scroll'];
+
     function setupAutoplay() {
+      const audio = document.getElementById('bg-music');
+      if (audio) {
+        audio.load();
+      }
+
+      // 1. Intento de reproducción automática inmediata al cargar
       playMusic();
 
-      const startAudioOnFirstInteraction = () => {
-        if (!isMusicPlaying) {
-          playMusic();
-        }
-      };
+      // 2. Escuchadores globales para activar en el instante que se toque cualquier parte de la pantalla
+      gestureEvents.forEach(evt => {
+        window.addEventListener(evt, forcePlayFromGesture, { capture: true, passive: true });
+        document.addEventListener(evt, forcePlayFromGesture, { capture: true, passive: true });
+      });
+    }
 
-      document.addEventListener('click', startAudioOnFirstInteraction, { once: true });
-      document.addEventListener('touchstart', startAudioOnFirstInteraction, { once: true });
+    function removeGestureListeners() {
+      gestureEvents.forEach(evt => {
+        window.removeEventListener(evt, forcePlayFromGesture, { capture: true });
+        document.removeEventListener(evt, forcePlayFromGesture, { capture: true });
+      });
     }
 
     // View Navigation Logic
