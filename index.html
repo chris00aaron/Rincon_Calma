@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <!-- iPhone / iOS Safari Optimized Meta Tags & Safe Area -->
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Rincón de Calma">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#FDFBF7">
+
+  <title>Rincón de Calma — Para Victoria</title>
+
+  <style>
+    :root {
+      --bg: #FDFBF7;
+      --bg-card: #FFFFFF;
+      --bg-accent: #F5EBE0;
+      --primary-cafe: #795548;
+      --primary-cafe-hover: #5D4037;
+      --rosa-pastel: #F8BBD0;
+      --rosa-accent: #E91E63;
+      --lavanda: #E1BEE7;
+      --dorado: #FFE082;
+      --dorado-accent: #FFB300;
+      --texto-dark: #3E2723;
+      --texto-muted: #7D6E67;
+      --shadow-cozy: 0 10px 30px rgba(121, 85, 72, 0.08);
+      --shadow-hover: 0 15px 35px rgba(121, 85, 72, 0.15);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Quicksand', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--texto-dark);
+      font-family: var(--font-family);
+      min-height: 100vh;
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      /* iPhone Safe Area padding */
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-right: max(16px, env(safe-area-inset-right));
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+      padding-left: max(16px, env(safe-area-inset-left));
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin: 0 auto;
+      padding-bottom: 70px;
+      /* Space for floating music button on mobile */
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 12px 0 4px;
+    }
+
+    header h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--primary-cafe);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    header p {
+      font-size: 0.88rem;
+      color: var(--texto-muted);
+      margin-top: 4px;
+    }
+
+    /* Floating Music Widget for iPhone */
+    .music-player-widget {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      right: max(16px, env(safe-area-inset-right));
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid var(--rosa-pastel);
+      border-radius: 99px;
+      padding: 6px 14px 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(121, 85, 72, 0.18);
+      cursor: pointer;
+      z-index: 1000;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+    }
+
+    .music-player-widget:active {
+      transform: scale(0.94);
+    }
+
+    .music-icon-wrapper {
+      width: 32px;
+      height: 32px;
+      background: var(--bg-accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .music-player-widget.playing .music-icon-wrapper {
+      background: var(--rosa-accent);
+      color: white;
+      animation: pulseMusic 1.5s infinite ease-in-out;
+    }
+
+    @keyframes pulseMusic {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.12);
+      }
+    }
+
+    .music-player-widget.playing .music-icon {
+      animation: spinMusic 3s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spinMusic {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .music-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary-cafe);
+    }
+
+    /* Content Views */
+    .view {
+      display: none;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Navigation Back Button */
+    .back-btn {
+      background: var(--bg-accent);
+      color: var(--primary-cafe);
+      border: 2px solid var(--primary-cafe);
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .back-btn:hover {
+      background: var(--primary-cafe);
+      color: #FFFFFF;
+    }
+
+    /* Special Letter Card for Victoria */
+    .special-letter-card {
+      background: linear-gradient(135deg, #FFFDF9 0%, #FFF3E0 100%);
+      border: 2px dashed var(--dorado-accent);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px 24px;
+      box-shadow: 0 12px 32px rgba(255, 179, 0, 0.15);
+      position: relative;
+      text-align: center;
+      margin-top: 14px;
+      margin-bottom: 22px;
+    }
+
+    .letter-seal {
+      width: 48px;
+      height: 48px;
+      background: var(--rosa-accent);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      position: absolute;
+      top: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 4px 14px rgba(233, 30, 99, 0.35);
+    }
+
+    .letter-greeting {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary-cafe);
+      margin-bottom: 12px;
+    }
+
+    .letter-body {
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--texto-dark);
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .letter-signature {
+      font-size: 0.85rem;
+      color: var(--texto-muted);
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    /* Main Menu Grid */
+    .menu-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .menu-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-cozy);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border: 2px solid transparent;
+    }
+
+    .menu-card:hover,
+    .menu-card:active {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--primary-cafe);
+    }
+
+    .menu-card-icon {
+      font-size: 2.6rem;
+      flex-shrink: 0;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-accent);
+      border-radius: 18px;
+    }
+
+    .menu-card-info {
+      flex: 1;
+    }
+
+    .menu-card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary-cafe);
+      margin-bottom: 4px;
+    }
+
+    .menu-card-desc {
+      font-size: 0.85rem;
+      color: var(--texto-muted);
+      line-height: 1.35;
+    }
+
+    .menu-card-arrow {
+      font-size: 1.4rem;
+      color: var(--primary-cafe);
+      font-weight: bold;
+    }
+
+    /* TAB 2: CLOUDS SECTION */
+    .clouds-intro {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .clouds-intro p {
+      font-size: 0.9rem;
+      color: var(--texto-muted);
+      line-height: 1.4;
+    }
+
+    .cloud-area {
+      min-height: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      margin-bottom: 20px;
+      padding: 12px 4px;
+    }
+
+    /* REAL CLOUD SHAPE IMPLEMENTATION */
+    .cloud-card {
+      position: relative;
+      background: linear-gradient(180deg, #FFFFFF 0%, #ECEFF1 100%);
+      border-radius: 36px;
+      padding: 22px 24px;
+      box-shadow: 0 10px 24px rgba(120, 144, 156, 0.15), inset 0 -3px 0 rgba(207, 216, 220, 0.6);
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 2px solid #FFFFFF;
+      animation: floatCloud 4.5s ease-in-out infinite alternate;
+    }
+
+    /* Cloud Top Humps */
+    .cloud-hump-1 {
+      position: absolute;
+      top: -20px;
+      left: 24px;
+      width: 52px;
+      height: 52px;
+      background: inherit;
+      border-radius: 50%;
+      border-top: 2px solid #FFFFFF;
+      border-left: 2px solid #FFFFFF;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .cloud-hump-2 {
+      position: absolute;
+      top: -28px;
+      right: 32px;
+      width: 66px;
+      height: 66px;
+      background: inherit;
+      border-radius: 50%;
+      border-top: 2px solid #FFFFFF;
+      border-right: 2px solid #FFFFFF;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .cloud-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .cloud-card:nth-child(even) {
+      animation-duration: 5.2s;
+      animation-delay: 0.6s;
+    }
+
+    .cloud-card:nth-child(3n) {
+      animation-duration: 4.2s;
+      animation-delay: 1.2s;
+    }
+
+    @keyframes floatCloud {
+      0% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      100% {
+        transform: translateY(-8px) rotate(1deg);
+      }
+    }
+
+    .cloud-icon {
+      font-size: 1.7rem;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+    }
+
+    .cloud-text {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #455A64;
+      line-height: 1.4;
+    }
+
+    .cloud-card.popping {
+      animation: puffOut 0.4s cubic-bezier(0.6, -0.28, 0.735, 0.045) forwards !important;
+    }
+
+    @keyframes puffOut {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      40% {
+        transform: scale(1.15) rotate(-2deg);
+        opacity: 0.8;
+      }
+
+      100% {
+        transform: scale(0.2);
+        opacity: 0;
+      }
+    }
+
+    .cloud-card.healed {
+      background: linear-gradient(180deg, #FFFDE7 0%, #F8BBD0 100%);
+      box-shadow: 0 12px 28px rgba(248, 187, 208, 0.35), inset 0 -3px 0 rgba(233, 30, 99, 0.15);
+      border-color: #FFFFFF;
+      animation: glowIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+      cursor: default;
+    }
+
+    .cloud-card.healed .cloud-hump-1,
+    .cloud-card.healed .cloud-hump-2 {
+      border-color: #FFFFFF;
+    }
+
+    .cloud-card.healed .cloud-text {
+      color: #4A148C;
+      font-weight: 600;
+    }
+
+    @keyframes glowIn {
+      0% {
+        transform: scale(0.7);
+        opacity: 0;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* TAB 3: COFRECITO DE RECORDATORIOS (SVG CHEST) */
+    .chest-intro {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .chest-intro p {
+      font-size: 0.9rem;
+      color: var(--texto-muted);
+      line-height: 1.4;
+    }
+
+    .chest-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 0 20px;
+      position: relative;
+    }
+
+    .chest-glow {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 224, 130, 0.65) 0%, rgba(248, 187, 208, 0) 70%);
+      animation: pulseGlow 2.5s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes pulseGlow {
+
+      0%,
+      100% {
+        transform: scale(0.9);
+        opacity: 0.5;
+      }
+
+      50% {
+        transform: scale(1.3);
+        opacity: 0.9;
+      }
+    }
+
+    .chest-box {
+      position: relative;
+      width: 120px;
+      height: 105px;
+      cursor: pointer;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+      z-index: 2;
+      animation: floatChest 3.5s ease-in-out infinite alternate;
+    }
+
+    .chest-box:hover,
+    .chest-box:active {
+      transform: scale(1.08) rotate(-3deg);
+    }
+
+    @keyframes floatChest {
+      0% {
+        transform: translateY(0);
+      }
+
+      100% {
+        transform: translateY(-8px);
+      }
+    }
+
+    .chest-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .chest-lid {
+      transform-origin: 60px 48px;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .chest-box.open .chest-lid {
+      transform: rotate(-50deg) translateY(-8px) translateX(-4px);
+    }
+
+    .sparkles-container {
+      position: absolute;
+      top: -12px;
+      font-size: 1.6rem;
+      display: none;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .chest-box.open+.sparkles-container {
+      display: block;
+      animation: floatSparkles 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    @keyframes floatSparkles {
+      0% {
+        opacity: 0;
+        transform: translateY(15px) scale(0.4);
+      }
+
+      40% {
+        opacity: 1;
+        transform: translateY(-20px) scale(1.3);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-45px) scale(0.9);
+      }
+    }
+
+    /* Note Card */
+    .note-card {
+      display: none;
+      background: linear-gradient(135deg, #FFFDF9 0%, #FFF3E0 100%);
+      border: 2px dashed var(--dorado-accent);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      box-shadow: 0 12px 32px rgba(255, 179, 0, 0.18);
+      position: relative;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .note-card.show {
+      display: block;
+      animation: revealNote 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes revealNote {
+      0% {
+        opacity: 0;
+        transform: translateY(30px) scale(0.85);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .note-header {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+
+    .note-content {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--texto-dark);
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .note-footer {
+      font-size: 0.82rem;
+      color: var(--texto-muted);
+      font-style: italic;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      background: var(--bg-accent);
+      color: var(--primary-cafe);
+      border: 2px solid var(--primary-cafe);
+      padding: 14px;
+      border-radius: 99px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .secondary-btn:hover,
+    .secondary-btn:active {
+      background: var(--primary-cafe);
+      color: #FFFFFF;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--texto-muted);
+      margin-top: auto;
+      padding-top: 16px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =======================================================================
+     🎵 REPRODUCTOR DE MÚSICA DE FONDO (REPRODUCCIÓN AUTOMÁTICA)
+     -----------------------------------------------------------------------
+     Coloca tu archivo "cancion.mp3" en esta misma carpeta.
+     ======================================================================= -->
+  <audio id="bg-music" loop autoplay preload="auto">
+    <source src="cancion.mp3" type="audio/mpeg">
+    Tu navegador no soporta audio.
+  </audio>
+
+  <!-- Floating Music Widget Button (Optimizado para iPhone) -->
+  <div class="music-player-widget" id="music-widget" onclick="toggleMusic()">
+    <div class="music-icon-wrapper" id="music-icon-box">
+      <span class="music-icon" id="music-icon">🎵</span>
+    </div>
+    <span class="music-label" id="music-label">Música de calma</span>
+  </div>
+
+  <div class="app-container">
+
+    <!-- Header -->
+    <header>
+      <h1>✨ Rincón de Calma</h1>
+      <p>Un espacio especial hecho para ti</p>
+    </header>
+
+    <!-- =======================================================================
+       🏠 VISTA 1: MENÚ PRINCIPAL (PANTALLA DE BIENVENIDA CON CARTA)
+       ======================================================================= -->
+    <main id="view-menu" class="view active">
+
+      <!-- =======================================================================
+         💌 [PERSONALIZABLE] CARTA DEDICADA A VICTORIA
+         ======================================================================= -->
+      <section class="special-letter-card">
+        <div class="letter-seal">💖</div>
+        <h2 class="letter-greeting">Hola mi amor, mi Victoria, esto es para ti</h2>
+        <p class="letter-body">
+          Quiero que sepas que importas y vales más de lo que crees. Tu dedidación, tu esfuerzo,
+          tu forma increíble de ser y cada pequeña y a veces inútil que haces, como haber dibujado a pulso
+          el palito del tocadiscos, haber engrapado la impresión del libro, hacer que Mika y Adri no se peleen
+          demasiado,
+          acompañar a Kamila a que le depilen las cejas, ayudar a tu mamá a lavar hasta hacerte heridas. Mi amor
+          ten por seguro que cada cosa que haces cuenta e importa, y si ellos no se dan cuenta está bien, lo importante
+          es que tu amas hacerlo. Este lugar está hecho para ayudarte al menos un poco a que nunca olvides que
+          vales e importas, al menos para mi si lo haces, y mucho, TE AMO MI VIDA.
+        </p>
+        <div class="letter-signature">— Un pequeño rincón para distraerte 🌸</div>
+      </section>
+
+      <!-- Menú de Opciones Principal -->
+      <div class="menu-grid">
+
+        <div class="menu-card" onclick="openSection('clouds')">
+          <div class="menu-card-icon">☁️</div>
+          <div class="menu-card-info">
+            <h3 class="menu-card-title">Despejar Nubes</h3>
+            <p class="menu-card-desc">Suelta dudas y exigencias para descubrir palabras que te recuerden lo valiosa que
+              eres.</p>
+          </div>
+          <span class="menu-card-arrow">›</span>
+        </div>
+
+        <div class="menu-card" onclick="openSection('chest')">
+          <div class="menu-card-icon">📦</div>
+          <div class="menu-card-info">
+            <h3 class="menu-card-title">Cofre de Recordatorios</h3>
+            <p class="menu-card-desc">Descubre notitas de amor guardadas especialmente para ti.</p>
+          </div>
+          <span class="menu-card-arrow">›</span>
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- =======================================================================
+       ☁️ VISTA 2: DESPEJAR NUBES
+       ======================================================================= -->
+    <main id="view-clouds" class="view">
+
+      <button class="back-btn" onclick="openSection('menu')">
+        ‹ Volver al Menú Principal
+      </button>
+
+      <div class="clouds-intro">
+        <p>Toca cada nube para soltar la culpa o la exigencia y descubrir una verdad que te reconforte.</p>
+      </div>
+
+      <div class="cloud-area" id="cloud-area">
+        <!-- Dynamic Clouds injected here -->
+      </div>
+
+      <button class="secondary-btn" onclick="initClouds()">
+        🔄 Reiniciar nubes de calma
+      </button>
+
+    </main>
+
+    <!-- =======================================================================
+       📦 VISTA 3: EL COFRECITO DE LOS RECORDATORIOS (SVG CHEST)
+       ======================================================================= -->
+    <main id="view-chest" class="view">
+
+      <button class="back-btn" onclick="openSection('menu')">
+        ‹ Volver al Menú Principal
+      </button>
+
+      <div class="chest-intro">
+        <p>Este cofrecito guarda palabras de amor y valoración para cuando más lo necesites. Toca el cofre para
+          descubrir tu notita de hoy.</p>
+      </div>
+
+      <div class="card chest-wrapper">
+        <div class="chest-glow"></div>
+        <div class="chest-box" id="chest-box" onclick="openChest()">
+          <svg class="chest-svg" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="60" cy="92" rx="45" ry="6" fill="rgba(121, 85, 72, 0.15)" />
+            <rect x="15" y="45" width="90" height="42" rx="10" fill="#8D6E63" />
+            <rect x="19" y="49" width="82" height="34" rx="6" fill="#A1887F" />
+            <rect x="15" y="45" width="90" height="8" fill="#6D4C41" />
+            <rect x="32" y="45" width="8" height="42" fill="#FFD54F" />
+            <rect x="80" y="45" width="8" height="42" fill="#FFD54F" />
+            <path d="M60 60 C58 56 54 56 52 59 C50 62 53 66 60 71 C67 66 70 62 68 59 C66 56 62 56 60 60 Z"
+              fill="#E91E63" />
+
+            <g class="chest-lid" id="chest-lid">
+              <path d="M13 46 C13 24, 107 24, 107 46 Z" fill="#8D6E63" />
+              <path d="M18 44 C18 27, 102 27, 102 44 Z" fill="#A1887F" />
+              <path d="M32 28 C32 26, 40 26, 40 46 L32 46 Z" fill="#FFD54F" />
+              <path d="M80 28 C80 26, 88 26, 88 46 L80 46 Z" fill="#FFD54F" />
+              <rect x="52" y="21" width="16" height="6" rx="3" fill="#FFB300" />
+            </g>
+          </svg>
+        </div>
+        <div class="sparkles-container">✨ 💖 🌟</div>
+        <p style="font-size: 0.85rem; color: var(--texto-muted); margin-top: 14px; font-weight: 500;" id="chest-hint">
+          Toca para abrir el cofre
+        </p>
+      </div>
+
+      <!-- Note Card -->
+      <div class="note-card" id="note-card">
+        <div class="note-header">💌</div>
+        <div class="note-content" id="note-content"></div>
+        <div class="note-footer">— Guardado especialmente para ti</div>
+      </div>
+
+      <button class="secondary-btn" id="new-note-btn" onclick="openChest(true)"
+        style="margin-top: 16px; display: none;">
+        Sacar otra notita del cofre 💌
+      </button>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <p>Hecho con 💛 para darte un respiro hoy.</p>
+    </footer>
+
+  </div>
+
+  <script>
+    /* ==========================================================================
+       📝 [PERSONALIZABLE] 1. FRASES DE LAS NUBES (PENSAMIENTO -> VERDAD CÁLIDA)
+       ========================================================================== */
+    const cloudPairs = [
+      {
+        dark: "Debería estar haciendo más cosas en este momento...",
+        light: "Estás haciendo más que suficiente. Mereces descansar por todo lo bueno que das."
+      },
+      {
+        dark: "Siento que le estoy fallando a los demás...",
+        light: "Tu valor no se mide por cuánto das para agradar a todos, se mide en que estes dispuesta a hacerlo"
+      },
+      {
+        dark: "No me alcanza el tiempo para todo lo pendiente...",
+        light: "El mundo puede esperar un ratito. Tú eres la prioridad ahora."
+      },
+      {
+        dark: "No puedo defraudar a nadie, debo poder con todo...",
+        light: "Quienes realmente te aman entienden que necesitas tu tiempo para ti."
+      },
+      {
+        dark: "Siento que voy más lento que las demás personas...",
+        light: "Cada quien va a su propio ritmo. Tu camino es único y tu ritmo perfecto."
+      },
+      {
+        dark: "No debería sentirme cansada tan rápido...",
+        light: "Escuchar a tu cuerpo y parar cuando lo pides es una virtud, TE AMO."
+      }
+    ];
+
+    /* ==========================================================================
+       💌 [PERSONALIZABLE] 2. NOTITAS DEL COFRE DE RECORDATORIOS
+       ========================================================================== */
+    const chestNotes = [
+      "Para cuando dudes de ti: Recuerda todo el amor y empeño que le pones a las cosas todos los días.",
+      "Para cuando te cueste parar: No tienes que cargarlo todo tú sola, puedes pedir ayuda. Hoy mereces descansar.",
+      "Un recordatorio especial: Valoro cada pequeño detalle y esfuerzo que haces por mí y por los demás.",
+      "No estás fallando. Solo estás cansada, y está perfectamente bien tomarse una descanso.",
+      "Para cuando te sientas abrumada: Inhala profundo 4 segundos, aguanta 4 segundos, exhala 4 segundos. Este momento difícil también pasará.",
+      "Tu presencia ilumina la vida de quienes te rodean. Tómate este ratito para recargar tu propia luz.",
+      "No necesitas tener todas las respuestas hoy. Sin freno pero sin prisa es la forma perfecta de avanzar.",
+      "Eres una persona maravillosa, valiosa y amada, tal y como eres ahora mismo.",
+      "Hoy no tienes que ser la más fuerte. Está bien pedir ayuda y permitirte ser cuidada.",
+      "Para cuando creas que nadie nota tu esfuerzo: Yo si lo hago y me importan",
+      "Para cuando creas que nuestro amor me hace daño: No hay ser en este mundo que me haga más feliz que tú, gracias por estar en mi vida"
+    ];
+
+    let lastNoteIndex = -1;
+    let isMusicPlaying = false;
+
+    // Reproducción de audio con inicio automático y fallback de primer toque (iOS)
+    function playMusic() {
+      const audio = document.getElementById('bg-music');
+      const widget = document.getElementById('music-widget');
+      const label = document.getElementById('music-label');
+
+      if (!audio) return;
+
+      audio.play().then(() => {
+        isMusicPlaying = true;
+        widget.classList.add('playing');
+        label.textContent = 'Reproduciendo 🎶';
+      }).catch(err => {
+        console.log('Autoplay diferido al primer toque del usuario:', err);
+      });
+    }
+
+    function toggleMusic() {
+      const audio = document.getElementById('bg-music');
+      const widget = document.getElementById('music-widget');
+      const label = document.getElementById('music-label');
+
+      if (!audio) return;
+
+      if (isMusicPlaying) {
+        audio.pause();
+        isMusicPlaying = false;
+        widget.classList.remove('playing');
+        label.textContent = 'Música de calma';
+      } else {
+        playMusic();
+      }
+    }
+
+    // Intenta reproducir al cargar; si el navegador/iOS lo bloquea, inicia con el primer toque en la pantalla
+    function setupAutoplay() {
+      playMusic();
+
+      const startAudioOnFirstInteraction = () => {
+        if (!isMusicPlaying) {
+          playMusic();
+        }
+      };
+
+      document.addEventListener('click', startAudioOnFirstInteraction, { once: true });
+      document.addEventListener('touchstart', startAudioOnFirstInteraction, { once: true });
+    }
+
+    // View Navigation Logic
+    function openSection(sectionId) {
+      document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+
+      if (sectionId === 'menu') {
+        document.getElementById('view-menu').classList.add('active');
+      } else if (sectionId === 'clouds') {
+        document.getElementById('view-clouds').classList.add('active');
+      } else if (sectionId === 'chest') {
+        document.getElementById('view-chest').classList.add('active');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Initialize Clouds Game
+    function initClouds() {
+      const container = document.getElementById('cloud-area');
+      container.innerHTML = '';
+
+      cloudPairs.forEach((pair) => {
+        const cloud = document.createElement('div');
+        cloud.className = 'cloud-card';
+        cloud.innerHTML = `
+          <div class="cloud-hump-1"></div>
+          <div class="cloud-hump-2"></div>
+          <div class="cloud-content">
+            <span class="cloud-icon">☁️</span>
+            <span class="cloud-text">"${pair.dark}"</span>
+          </div>
+        `;
+
+        cloud.addEventListener('click', function pop() {
+          if (cloud.classList.contains('healed') || cloud.classList.contains('popping')) return;
+
+          cloud.classList.add('popping');
+
+          setTimeout(() => {
+            cloud.classList.remove('popping');
+            cloud.classList.add('healed');
+            cloud.querySelector('.cloud-content').innerHTML = `
+              <span class="cloud-icon">⭐</span>
+              <span class="cloud-text">"${pair.light}"</span>
+            `;
+          }, 380);
+        });
+
+        container.appendChild(cloud);
+      });
+    }
+
+    // Chest Logic
+    function openChest(forceNew = false) {
+      const chestBox = document.getElementById('chest-box');
+      const noteCard = document.getElementById('note-card');
+      const noteContent = document.getElementById('note-content');
+      const chestHint = document.getElementById('chest-hint');
+      const newNoteBtn = document.getElementById('new-note-btn');
+
+      chestBox.classList.remove('open');
+      void chestBox.offsetWidth; // Reflow
+      chestBox.classList.add('open');
+
+      chestHint.textContent = '¡Cofre abierto!';
+
+      let randomIndex;
+      do {
+        randomIndex = Math.floor(Math.random() * chestNotes.length);
+      } while (randomIndex === lastNoteIndex && chestNotes.length > 1);
+
+      lastNoteIndex = randomIndex;
+      const selectedNote = chestNotes[randomIndex];
+
+      noteContent.textContent = `"${selectedNote}"`;
+
+      noteCard.classList.remove('show');
+      void noteCard.offsetWidth;
+      noteCard.classList.add('show');
+      newNoteBtn.style.display = 'flex';
+
+      noteCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Run on load
+    document.addEventListener('DOMContentLoaded', () => {
+      initClouds();
+      setupAutoplay();
+    });
+  </script>
+
+</body>
+
+</html>
